@@ -4,7 +4,7 @@
 
 An independent proposal to fund potato chip deliveries to AI teams with creator fees. The public directory shows proposed destinations. It does not represent partnerships or confirmed deliveries.
 
-The new contract address and X account have yet to be announced. There are no purchases, payments or fulfillment integrations running. The packaging is a concept. Public office descriptions, credits and map tiles support the directory.
+Follow [@NotThoseChips](https://x.com/NotThoseChips) on X. The new contract address has yet to be announced. There are no purchases, payments or fulfillment integrations running. The packaging is a concept. Public office descriptions, credits and map tiles support the directory.
 
 ## Local preview
 
