@@ -12,7 +12,6 @@
   const coName = o => (o.company === 'The Boring Company' ? 'Boring Co.' : o.company);
 
 
-  const hhmm = iso => new Date(iso).toISOString().slice(11, 16);
   const left = iso => { const s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m ${String(x).padStart(2, '0')}s`; };
   const until = iso => `<b data-until="${iso}">${left(iso)}</b>`;
   const head = (title, lead, more = '') => `<div class="shead"><div><h2 class="h2">${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}</div>${more}</div>`;
@@ -209,7 +208,7 @@
 
   // ---------------- orders ----------------
   const STATUS = { collecting: 'Collecting', planned: 'Ordering', quoted: 'Priced', paid: 'Paid', ordered: 'Bought', shipped: 'In transit', delivered: 'Delivered', carried: 'Carried over', failed: 'Failed' };
-  const window_ = o => o.pilot ? 'Pre-launch deposit' : o.from ? `${date(o.from)}, ${hhmm(o.from)} → ${o.current ? '' : date(o.at) !== date(o.from) ? date(o.at) + ', ' : ''}${hhmm(o.at)} UTC` : `from launch → ${hhmm(o.at)} UTC`;
+  const window_ = o => o.pilot ? 'Pre-launch deposit' : o.from ? `${date(o.from)}, ${time(o.from)} → ${o.current ? '' : date(o.at) !== date(o.from) ? date(o.at) + ', ' : ''}${time(o.at)}` : `from launch → ${time(o.at)}`;
   function orderRow(o) {
     const of = o.office ? office(o.office) : null;
     return `<a class="orow ${o.current ? 'cur' : ''} st-${o.status}" href="/order/${o.n}">
@@ -357,7 +356,7 @@
       // the window's fee claims, 20 a page, then the receipt's totals
       const c = d.claims, m = d.money, ln = (k, v, cls = '') => `<div class="ln ${cls}"><span>${k}</span><i></i><b>${v}</b></div>`;
       cpage = c.page;
-      const claimRows = c.items.map(x => `<div class="pay"><span>${date(x.at)}, ${time(x.at)} · SOL received</span><b>+${(+x.sol).toFixed(4)} SOL</b><span class="why">${x.deposit ? 'Deposit' : x.usd == null ? 'SOL claim' : usd(x.usd)}</span><a href="https://solscan.io/tx/${esc(x.sig)}" target="_blank" rel="noopener">Solscan ↗</a></div>`).join('');
+      const claimRows = c.items.map(x => `<div class="pay"><span>${dateTime(x.at)} · SOL received</span><b>+${(+x.sol).toFixed(4)} SOL</b><span class="why">${x.deposit ? 'Deposit' : x.usd == null ? 'SOL claim' : usd(x.usd)}</span><a href="https://solscan.io/tx/${esc(x.sig)}" target="_blank" rel="noopener">Solscan ↗</a></div>`).join('');
       const pager = c.pages > 1 ? `<div class="txpages cpages"><button data-cp="${c.page - 1}" ${c.page === 1 ? 'disabled' : ''}>← Newer</button><span>${c.page} / ${c.pages}</span><button data-cp="${c.page + 1}" ${c.page === c.pages ? 'disabled' : ''}>Older →</button><span class="of">${n(c.total)} claims</span></div>` : '';
       const moneyRows = [
         ln(`Converted to USDC in this window`, usd(m.feesUsd)),
@@ -369,7 +368,7 @@
       $('#ord').innerHTML = `<a class="back" href="/orders">${icon('arrow')}All orders</a>
         <div class="ohd"><div class="boxk"><span class="kicker">Order #${o.n}</span></div>
           <h1 class="h2">${title}</h1>
-          <div class="ometa"><span class="stp s-${o.status}">${STATUS[o.status]}</span><span>${o.current ? (st.coin.launched ? `Window ${window_(o)} · order in ${until(o.at)}` : 'Starts when $' + T() + ' launches') : o.pilot ? 'Manual deposit · '+dateTime(o.at) : `Window ${window_(o)}`}</span>
+          <div class="ometa"><span class="stp s-${o.status}">${STATUS[o.status]}</span><span>${o.current ? (st.coin.launched ? `Window ${window_(o)} · order in ${until(o.at)}` : 'Starts when $' + T() + ' launches') : o.pilot ? dateTime(o.at)+' · Manual funding' : `Window ${window_(o)}`}</span>
             <span class="pn">${d.prev ? `<a href="/order/${d.prev}">← #${d.prev}</a>` : ''}${d.next ? `<a href="/order/${d.next}">#${d.next} →</a>` : ''}</span></div></div>
         <div class="totals four">${cards.map(([v2, k, c]) => `<div class="tot ${c || ''}"><div class="v">${v2}</div><div class="k">${k}</div></div>`).join('')}</div>
         <div class="og" style="padding:0;margin-top:28px">

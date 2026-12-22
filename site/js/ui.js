@@ -5,9 +5,17 @@
   const n = v => Math.round(Number(v) || 0).toLocaleString('en-US');
   const usd = (v, d) => { const x = Number(v) || 0; const dd = d ?? 2; return '$' + x.toLocaleString('en-US', { minimumFractionDigits: dd, maximumFractionDigits: dd }); };
   const short = a => (a ? a.slice(0, 4) + '…' + a.slice(-4) : '');
-  const date = iso => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '');
-  const year = iso => (iso ? new Date(iso).getFullYear() : '');
-  const time = iso => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '');
+  // Use the destination region's clock for the whole order ledger, including
+  // static Pages prerenders. Preserve UTC instants in the source records.
+  const pacific = options => new Intl.DateTimeFormat('en-US', {
+    ...options, timeZone: 'America/Los_Angeles'
+  });
+  const dayFormat = pacific({ month: 'short', day: 'numeric' });
+  const yearFormat = pacific({ year: 'numeric' });
+  const clockFormat = pacific({ hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const date = iso => iso ? dayFormat.format(new Date(iso)) : '';
+  const year = iso => iso ? yearFormat.format(new Date(iso)) : '';
+  const time = iso => iso ? clockFormat.format(new Date(iso)) : '';
   const dateTime = iso => (iso ? `${date(iso)}, ${time(iso)}` : '');
   const logo = f => `/img/logos/${f}`;
   const ext = (href, text) => `<a class="ext" href="${esc(href)}" target="_blank" rel="noopener">${text}${icon('ext')}</a>`;
