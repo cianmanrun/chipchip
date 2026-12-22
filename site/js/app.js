@@ -124,7 +124,7 @@
         </div>
         <div class="fan">
           ${fanOffice(fan[0], 'f1')}${fanOffice(fan[1], 'f2')}
-          <a class="fcard f3" href="/rules" aria-label="Potato chips. See what we plan to ship"><div class="ph pack" style="background-image:url(/img/chips-pack.png?v=relaunch1)"></div><div class="cap"><b>Potato chips</b><span>Packaging concept</span></div></a>
+          <a class="fcard f3" href="/rules" aria-label="Potato chips. See what we plan to ship"><div class="ph pack" style="background-image:url(/img/chips-pack.png?v=ivory2)"></div><div class="cap"><b>Potato chips</b><span>Packaging concept</span></div></a>
           ${fanOffice(fan[2], 'f4')}${fanOffice(fan[3], 'f5')}
         </div>
       </section>
@@ -152,7 +152,7 @@
     totals(); nextBox(); load();
   }
 
-  const prodStrip = () => `<a class="prod" href="${esc(st.pack.url)}" target="_blank" rel="noopener"><span class="im" style="background-image:url(/img/chips-pack.png?v=relaunch1)"></span><span class="tx"><span class="k">Planned purchase</span><b>${esc(st.pack.title)}</b><span class="meta">${st.pack.bags} sealed bags · ${st.pack.oz} oz each. Price and shipping are checked at checkout. Packaging shown is a concept.</span></span><span class="go"><img src="${logo('amazon-word.svg')}" alt="">View product${icon('ext')}</span></a>`;
+  const prodStrip = () => `<a class="prod" href="${esc(st.pack.url)}" target="_blank" rel="noopener"><span class="im" style="background-image:url(/img/chips-pack.png?v=ivory2)"></span><span class="tx"><span class="k">Planned purchase</span><b>${esc(st.pack.title)}</b><span class="meta">${st.pack.bags} sealed bags · ${st.pack.oz} oz each. Price and shipping are checked at checkout. Packaging shown is a concept.</span></span><span class="go"><img src="${logo('amazon-word.svg')}" alt="">View product${icon('ext')}</span></a>`;
 
   // the main number first: what the fees collected so far buy; then what already went out
   function totals() {
