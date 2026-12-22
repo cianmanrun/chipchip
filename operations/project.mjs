@@ -6,24 +6,29 @@ function assert(x){if(!x)throw Error('Invalid CHIPS ledger')}
 // stable when the regular worker starts publishing its own journal.
 export function withPilot(pilot,live,route){
   const {treasury,entries,boxes}=pilot
-  assert(pilot.version===1 && entries.length===3 && boxes.length===1)
-  const [deposit,swap,payment]=entries, [box]=boxes
-  assert(deposit.type==='deposit' && swap.type==='swap' && payment.type==='order' &&
-    payment.sig===box.sig && box.office==='nvidia' && box.bags===40 &&
-    /^ORD-[0-9]+$/.test(box.quote.orderNumber) && box.quote.total*1e6===box.cost &&
-    Math.round((box.quote.subtotal+box.quote.tax+box.quote.shipping+box.quote.fee)*1e6)===box.cost)
-  if(!live)return {treasury,mint:null,pilot:true,entries,boxes,queue:route.filter(id=>id!==box.office).concat(box.office)}
+  const count=boxes.length
+  assert(pilot.version===1 && count>0 && entries.length===3*count)
+  let queue=[...route]
+  for(const [i,box] of boxes.entries()){
+    const [deposit,swap,payment]=entries.slice(i*3,i*3+3)
+    assert(deposit.type==='deposit' && swap.type==='swap' && payment.type==='order' &&
+      payment.sig===box.sig && box.office===queue[0] && box.bags===40 &&
+      /^ORD-[0-9]+$/.test(box.quote.orderNumber) && Math.round(box.quote.total*1e6)===box.cost &&
+      Math.round((box.quote.subtotal+box.quote.tax+box.quote.shipping+box.quote.fee)*1e6)===box.cost)
+    queue.push(queue.shift())
+  }
+  const manual={pilot:true,manualCount:count}
+  if(!live)return {treasury,mint:null,...manual,entries,boxes,queue}
   assert(live.treasury===treasury && live.mint)
   const matches=entries.filter(a=>live.entries.some(b=>b.sig===a.sig))
   if(matches.length){
-    // Never double-count a funding deposit when an operator imports history.
-    assert(matches.length===entries.length && live.boxes[0]?.sig===box.sig &&
+    assert(matches.length===entries.length && boxes.every((box,i)=>live.boxes[i]?.sig===box.sig) &&
       entries.every((e,i)=>live.entries[i]?.sig===e.sig))
-    return {...live,pilot:true,boxes:[{...box,...live.boxes[0]},...live.boxes.slice(1)]}
+    return {...live,...manual,boxes:live.boxes.map((b,i)=>({...boxes[i],...b}))}
   }
-  assert(live.entries.every(e=>e.at>payment.at))
-  return {...live,pilot:true,entries:[...entries,...live.entries.map(e=>e.type==='order'?{...e,n:e.n+1}:e)],
-    boxes:[box,...live.boxes.map(b=>({...b,n:b.n+1}))]}
+  assert(live.entries.every(e=>e.at>entries.at(-1).at))
+  return {...live,...manual,entries:[...entries,...live.entries.map(e=>e.type==='order'?{...e,n:e.n+count}:e)],
+    boxes:[...boxes,...live.boxes.map(b=>({...b,n:b.n+count}))]}
 }
 export function project(root,d){
   const read=k=>JSON.parse(readFileSync(join(root,k+'.json')))
@@ -83,7 +88,7 @@ export function project(root,d){
       if(delivered||shipped)t.boxesSent++
       const box={id:n,order:n,office,status,bags,packs:1,asin:b.asin,paySig:b.sig,steps:b.steps,
         payment:{to:b.to},totalUsd:usd(b.cost)}
-      if(d.pilot && n===1){
+      if(d.pilot && n<=d.manualCount){
         const q=b.quote
         box.quote={orderNumber:q.orderNumber,subtotal:q.subtotal,tax:q.tax,shipping:q.shipping,fee:q.fee,total:q.total}
         box.payment.memo='SP3ND Order: '+q.orderNumber
@@ -97,7 +102,7 @@ export function project(root,d){
       if(box.pilot){
         order.pilot=true
         order.from=claims[0].at
-        order.swapSig=d.entries[1].sig
+        order.swapSig=d.entries[3*n-2].sig
       }
       orders.push(order)
       Object.assign(row,{order:n,office,bags,usd:order.spentUsd})
@@ -115,7 +120,7 @@ export function project(root,d){
   }
   assert(orders.length===d.boxes.length)
   const spent=d.boxes.reduce((a,b)=>a+b.cost,0)
-  Object.assign(t,{depositedSol:d.entries.filter(e=>e.type==='deposit').reduce((n,e)=>n+e.lamports,0)/1e9,claimedSol:d.entries.filter(e=>e.type==='fee').reduce((n,e)=>n+e.lamports,0)/1e9,feesUsd:usd(d.entries.some(e=>e.type==='fee')?spent+available-(d.pilot?d.entries[1].micro:0):0),usdcIn:usd(spent+available),spentUsd:usd(spent),orders:orders.length})
+  Object.assign(t,{depositedSol:d.entries.filter(e=>e.type==='deposit').reduce((n,e)=>n+e.lamports,0)/1e9,claimedSol:d.entries.filter(e=>e.type==='fee').reduce((n,e)=>n+e.lamports,0)/1e9,feesUsd:usd(d.entries.some(e=>e.type==='fee')?spent+available-(d.pilot?d.entries.slice(0,d.manualCount*3).filter(e=>e.type==='swap').reduce((sum,e)=>sum+e.micro,0):0):0),usdcIn:usd(spent+available),spentUsd:usd(spent),orders:orders.length})
   Object.assign(st.next,{number:orders.length+1,queue:d.queue,office:d.queue[0]||null,
     collectedUsd:usd(available),review:d.review===true,paused:d.paused===true})
   for(const o of st.offices){

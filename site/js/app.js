@@ -160,7 +160,7 @@
 
     el.innerHTML = `
       <a class="bank" href="/orders"><div class="top-k">Chip bank · ${st.coin.mint?'Orders':'Pre-launch'}</div><div class="v">${cnt('bank',t.bagsBought)}</div><div class="k">bags of chips paid for</div>
-        <div class="s">${st.pilot?'Order #1 for NVIDIA was funded by a direct SOL deposit.':'We count the individual bags inside each multipack.'}</div></a>
+        <div class="s">${st.pilot?'Direct SOL deposits funded the NVIDIA and OpenAI orders.':'We count the individual bags inside each multipack.'}</div></a>
 
       <div class="minis">
         <div class="mini"><b>${cnt('deliv', t.bagsDelivered)}</b><span>Bags delivered</span></div>
@@ -208,7 +208,7 @@
 
   // ---------------- orders ----------------
   const STATUS = { collecting: 'Collecting', planned: 'Ordering', quoted: 'Priced', paid: 'Paid', ordered: 'Bought', shipped: 'In transit', delivered: 'Delivered', carried: 'Carried over', failed: 'Failed' };
-  const window_ = o => o.pilot ? 'Pre-launch deposit' : o.from ? `${date(o.from)}, ${time(o.from)} → ${o.current ? '' : date(o.at) !== date(o.from) ? date(o.at) + ', ' : ''}${time(o.at)}` : `from launch → ${time(o.at)}`;
+  const window_ = o => o.pilot ? 'Manual deposit' : o.from ? `${date(o.from)}, ${time(o.from)} → ${o.current ? '' : date(o.at) !== date(o.from) ? date(o.at) + ', ' : ''}${time(o.at)}` : `from launch → ${time(o.at)}`;
   function orderRow(o) {
     const of = o.office ? office(o.office) : null;
     return `<a class="orow ${o.current ? 'cur' : ''} st-${o.status}" href="/order/${o.n}">
@@ -500,7 +500,7 @@
   }
   function moneyPage() {
     $('#view').innerHTML = shell(`<section class="sec first">
-      ${head('How the money moves', 'The first order used a manual SOL deposit. The ledger links each deposit, swap and payment to Solscan.')}
+      ${head('How the money moves', 'The first two orders used manual SOL deposits. The ledger links each deposit, swap and payment to Solscan.')}
       <div class="flow" id="flow"></div>
     </section>
     <section class="sec">${head('Transactions', 'Confirmed treasury activity, newest first. Select a transaction to check it on Solscan.')}
@@ -556,7 +556,7 @@
       const { box: b, office: o, treasury } = await r.json();
       const s = b.steps || {}, q = b.quote || {}, pk = st.pack;
       const rows = [
-        ['planned', b.pilot ? 'Pre-launch order created. Funded by a manual SOL deposit.' : 'Order planned for the next office in line.', [b.order ? `<a class="ext" href="/order/${b.order}">order #${b.order}</a>` : '', treasury ? ext('https://solscan.io/account/' + treasury, 'the treasury') : ''].filter(Boolean)],
+        ['planned', b.pilot ? 'Order created. Funded by a manual SOL deposit.' : 'Order planned for the next office in line.', [b.order ? `<a class="ext" href="/order/${b.order}">order #${b.order}</a>` : '', treasury ? ext('https://solscan.io/account/' + treasury, 'the treasury') : ''].filter(Boolean)],
         ['quoted', q.total ? `SP3ND quote: bags ${usd(q.subtotal)}, tax ${usd(q.tax)}, shipping ${q.shipping ? usd(q.shipping) : 'free'}${q.fee ? `, SP3ND fee ${usd(q.fee)}` : ''}, total ${usd(q.total)}` : 'SP3ND quote', [q.orderNumber ? `order ${esc(q.orderNumber)}` : '', ext('https://sp3nd.shop', 'sp3nd.shop')].filter(Boolean)],
         ['paid', b.totalUsd ? `Paid ${usd(b.totalUsd)} USDC to SP3ND` : 'Paid in USDC', b.paySig ? [ext('https://solscan.io/tx/' + b.paySig, 'the payment on Solscan'), b.payment?.to ? `to ${ext('https://solscan.io/account/' + b.payment.to, 'SP3ND’s wallet')}` : '', b.payment?.memo ? `memo ${esc(b.payment.memo)}` : ''].filter(Boolean) : []],
         ['ordered', 'Ordered on Amazon', [...(b.amazonOrderIds || []).map(x => `order ${esc(x)}`), ext(b.asin ? 'https://www.amazon.com/dp/' + b.asin : pk.url, 'the item')]],

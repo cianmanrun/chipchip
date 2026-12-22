@@ -24,6 +24,29 @@
       "n": 1,
       "micro": 21750000,
       "networkFee": 5000
+    },
+    {
+      "type": "deposit",
+      "sig": "zadQ6TVUU4ZQD6xeugeTf39wBw4aJubBgTtYhuCNSom5CC4MJsBVkWTmKWkke5khwQEMb95H6SdCttLWbkZwmRH",
+      "at": "2026-12-22T13:17:24.000Z",
+      "lamports": 350000000,
+      "networkFee": 0
+    },
+    {
+      "type": "swap",
+      "sig": "5ibJbSLj88fhmg4q8EwFDDDXJ2ii3vqqHm6gULG3qgmh4DMLigZaoC8cb8rxVmzsgwmaddzWkjS5KHqms2zN2xJS",
+      "at": "2026-12-22T13:24:35.000Z",
+      "lamports": 380950000,
+      "micro": 21745300,
+      "networkFee": 10000
+    },
+    {
+      "type": "order",
+      "sig": "3pK74722A1tY5cXQX3ywbzdivPrQyC92YfP51MDkuALH1xziXVa67qDpq6SirWMxJSuEaxM9SiytuTSjy33vEmMq",
+      "at": "2026-12-22T13:24:42.000Z",
+      "n": 2,
+      "micro": 21750000,
+      "networkFee": 5000
     }
   ],
   "boxes": [
@@ -50,6 +73,30 @@
         "total": 21.75
       },
       "confirmedAt": "2026-12-22T12:14:14.154Z"
+    },
+    {
+      "n": 2,
+      "office": "openai",
+      "asin": "B072M1NC4M",
+      "bags": 40,
+      "cost": 21750000,
+      "sig": "3pK74722A1tY5cXQX3ywbzdivPrQyC92YfP51MDkuALH1xziXVa67qDpq6SirWMxJSuEaxM9SiytuTSjy33vEmMq",
+      "to": "2nkTRv3qxk7n2eYYjFAndReVXaV7sTF3Z9pNimvp5jcp",
+      "status": "paid",
+      "steps": {
+        "planned": "2026-12-22T13:23:18.522Z",
+        "quoted": "2026-12-22T13:23:18.522Z",
+        "paid": "2026-12-22T13:24:42.000Z"
+      },
+      "quote": {
+        "orderNumber": "ORD-1797945798522",
+        "subtotal": 19.98,
+        "tax": 1.77,
+        "shipping": 0,
+        "fee": 0,
+        "total": 21.75
+      },
+      "confirmedAt": "2026-12-22T13:24:50.878Z"
     }
   ]
 }
