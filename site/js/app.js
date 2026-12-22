@@ -617,8 +617,8 @@
   // Only the repository's release branch may announce a mint. No URL overrides.
   function watchContract() {
     if (st.coin.mint || location.hostname === 'chips.invalid' || !window.ChipsPages) return;
-    const endpoint = 'https://api.github.com/repos/cianmanrun/CHIPS/contents/mint.json?ref=launch-config';
-    const mirror = 'https://raw.githubusercontent.com/cianmanrun/CHIPS/launch-config/mint.json';
+    const endpoint = 'https://api.github.com/repos/cianmanrun/chipchip/contents/mint.json?ref=launch-config';
+    const mirror = 'https://raw.githubusercontent.com/cianmanrun/chipchip/launch-config/mint.json';
     const budgetKey = 'chips:launch:read-budget';
     const started = Date.now();
     let restUntil = 0, reads = [];

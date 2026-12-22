@@ -50,7 +50,7 @@ export async function watch(dir,{probe=false}={}){
     const old=read(statusFile,{})
     try{
       if(!old.channel || now-old.channel.checked>=300000 || probe){
-        const r=await fetch('https://raw.githubusercontent.com/cianmanrun/CHIPS/launch-config/mint.json?v='+Math.floor(now/300000),
+        const r=await fetch('https://raw.githubusercontent.com/cianmanrun/chipchip/launch-config/mint.json?v='+Math.floor(now/300000),
           {redirect:'error',signal:AbortSignal.timeout(7000)})
         check(r.ok,'CHANNEL')
         const record=await r.json()

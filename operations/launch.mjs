@@ -8,8 +8,8 @@ import {bondingCurvePda, feeSharingConfigPda, isSolLikeQuoteMint, OnlinePumpSdk,
 
 const genesis='5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
 const mpl=new PublicKey('metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s')
-const url='https://api.github.com/repos/cianmanrun/CHIPS/contents/mint.json?ref=launch-config'
-const file='repos/cianmanrun/CHIPS/contents/mint.json'
+const url='https://api.github.com/repos/cianmanrun/chipchip/contents/mint.json?ref=launch-config'
+const file='repos/cianmanrun/chipchip/contents/mint.json'
 function requireThat(ok,code){if(!ok)throw new Error('CHIPS_'+code)}
 
 export function mintKey(value){

@@ -10,7 +10,7 @@ export function publicView(s,c){
     })}))
 }
 export async function publish(view,token,send=fetch) {
-  const url='https://api.github.com/repos/cianmanrun/CHIPS/contents/operations/public.json'
+  const url='https://api.github.com/repos/cianmanrun/chipchip/contents/operations/public.json'
   const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'}
   const options=()=>({headers,redirect:'error',signal:AbortSignal.timeout(15000)})
   const res=await send(url+'?ref=main',options())
@@ -28,7 +28,7 @@ export async function publish(view,token,send=fetch) {
       prior.boxes.every((b,i)=>Object.entries(b.steps).every(([k,v])=>view.boxes[i]?.steps[k]===v)),'HISTORY_CONFLICT')
   }
   if(!sha){
-    const announcement=await send('https://api.github.com/repos/cianmanrun/CHIPS/contents/mint.json?ref=launch-config',options())
+    const announcement=await send('https://api.github.com/repos/cianmanrun/chipchip/contents/mint.json?ref=launch-config',options())
     check(announcement.ok,'LAUNCH_READ')
     const current=JSON.parse(Buffer.from((await announcement.json()).content,'base64').toString())
     check(current.version===1 && current.mint===view.mint,'LAUNCH_MISMATCH')
