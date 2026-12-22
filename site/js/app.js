@@ -124,7 +124,7 @@
         </div>
         <div class="fan">
           ${fanOffice(fan[0], 'f1')}${fanOffice(fan[1], 'f2')}
-          <a class="fcard f3" href="/rules" aria-label="Potato chips. See what we plan to ship"><div class="ph pack" style="background-image:url(/img/chips-pack.png)"></div><div class="cap"><b>Potato chips</b><span>Packaging concept</span></div></a>
+          <a class="fcard f3" href="/rules" aria-label="Potato chips. See what we plan to ship"><div class="ph pack" style="background-image:url(/img/chips-pack.png?v=relaunch1)"></div><div class="cap"><b>Potato chips</b><span>Packaging concept</span></div></a>
           ${fanOffice(fan[2], 'f4')}${fanOffice(fan[3], 'f5')}
         </div>
       </section>
@@ -132,7 +132,7 @@
       <div class="bankrow" id="totals"></div>
 
       <section class="sec">
-        ${head(personalOrder() ? 'First order' : 'Next order', personalOrder() ? 'One sealed multipack for a private recipient in Santa Clara.' : st.coin.launched ? 'Only offices that accept food deliveries enter the shipping queue.' : 'NVIDIA is first on the proposed route. Each shipment depends on the office accepting food deliveries.', more('/orders', 'Order details'))}
+        ${head('Next order', st.coin.launched ? 'Only offices that accept food deliveries enter the shipping queue.' : 'NVIDIA is first on the proposed route. Each shipment depends on the office accepting food deliveries.', more('/orders', 'Order details'))}
         <div class="nb" id="nb"></div>
         ${prodStrip()}
       </section>
@@ -152,7 +152,7 @@
     totals(); nextBox(); load();
   }
 
-  const prodStrip = () => `<a class="prod" href="${esc(st.pack.url)}" target="_blank" rel="noopener"><span class="im" style="background-image:url(/img/chips-pack.png)"></span><span class="tx"><span class="k">Planned purchase</span><b>${esc(st.pack.title)}</b><span class="meta">${st.pack.bags} sealed bags · ${st.pack.oz} oz each. Price and shipping are checked at checkout. Packaging shown is a concept.</span></span><span class="go"><img src="${logo('amazon-word.svg')}" alt="">View product${icon('ext')}</span></a>`;
+  const prodStrip = () => `<a class="prod" href="${esc(st.pack.url)}" target="_blank" rel="noopener"><span class="im" style="background-image:url(/img/chips-pack.png?v=relaunch1)"></span><span class="tx"><span class="k">Planned purchase</span><b>${esc(st.pack.title)}</b><span class="meta">${st.pack.bags} sealed bags · ${st.pack.oz} oz each. Price and shipping are checked at checkout. Packaging shown is a concept.</span></span><span class="go"><img src="${logo('amazon-word.svg')}" alt="">View product${icon('ext')}</span></a>`;
 
   // the main number first: what the fees collected so far buy; then what already went out
   function totals() {
@@ -160,8 +160,8 @@
     const t = st.totals;
 
     el.innerHTML = `
-      <a class="bank" href="/orders"><div class="top-k">Chip bank · ${st.coin.mint?'Orders':'Pre-launch'}</div><div class="v">${cnt('bank',t.bagsBought + (personalOrder()?.confirmed ? personalOrder().bags : 0))}</div><div class="k">bags in paid orders</div>
-        <div class="s">Each sealed multipack contains 40 individual bags.</div></a>
+      <a class="bank" href="/orders"><div class="top-k">Chip bank · ${st.coin.mint?'Orders':'Pre-launch'}</div><div class="v">${cnt('bank',t.bagsBought)}</div><div class="k">bags of chips bought with creator fees</div>
+        <div class="s">We count the individual bags inside each multipack.</div></a>
 
       <div class="minis">
         <div class="mini"><b>${cnt('deliv', t.bagsDelivered)}</b><span>Bags delivered</span></div>
@@ -171,28 +171,8 @@
   }
 
   // The next proposed shipment remains separate from confirmed purchases.
-  // Only aggregate purchase data is public. A personal handoff is not an office shipment.
-  function personalOrder() {
-    return st.personalOrder;
-  }
-  function handoff() {
-    const a = personalOrder();
-    if (!a) return '';
-    const paid = a.payment && /^[1-9A-HJ-NP-Za-km-z]{85,88}$/.test(a.payment);
-    const state = paid ? (a.confirmed ? 'Paid to SP3ND' : 'Payment sent') : 'Awaiting payment';
-    return `<div class="l"><div class="no">SP3ND · #001 <span class="state go">${state}</span></div>
-      <div class="big">40</div><div class="of">Lay’s Classic · 1 oz bags</div>
-      <div class="facts"><div><span>Product</span><span class="num">$19.98</span></div>
-      <div><span>Tax · free shipping</span><span class="num">$1.77</span></div>
-      <div><span>Total</span><span class="num">21.75 USDC</span></div></div>
-      <p class="note">Personal delivery in Santa Clara, CA. This is not a company order.</p></div>
-      <div class="r private-pack"><img src="/img/chips-pack.png" alt="CHIPS packaging concept"><div><b>Santa Clara, CA</b><p>Private recipient · One box</p>
-      <p>${paid ? (a.confirmed ? 'Paid · 19 Dec 2026, 19:43 UTC. Awaiting fulfillment.' : 'Awaiting merchant confirmation.') : 'Order created. No payment or shipment yet.'}</p>
-      ${paid ? ext('https://solscan.io/tx/'+a.payment, 'View payment')+' · <a class="ext" href="/money">All transactions</a>' : ext('https://solscan.io/tx/'+a.deposit, 'View SOL deposit')}</div></div>`;
-  }
   function nextBox(sel = '#nb') {
     const el = $(sel); if (!el) return;
-    if (personalOrder()) { el.innerHTML = handoff(); return; }
     const x = st.next, open = x.ordering || [];
     if (st.coin.launched && !x.office) {
       el.innerHTML = '<div class="l"><div class="no">NEXT SHIPMENT</div><p>No approved destinations remaining. Funds carry forward.</p></div>';
@@ -245,10 +225,6 @@
   async function loadOrders(limit) {
     let d; try { d = await (await fetch(`/api/orders?status=all&limit=${limit - 1}`, { cache: 'no-cache' })).json(); } catch { return; }
     const el = $('#olist'); if (!el || page?.kind !== 'home') return;
-    if (personalOrder() && !d.items.length) {
-      el.innerHTML = '<a class="orow cur" href="/orders"><span class="no">#1</span><span class="w"><b>Santa Clara</b><span>Private delivery</span></span><span class="who"><b>Lay’s Classic · 40 bags</b></span><span class="dk">21.75 USDC</span><span class="stp s-planned">'+(personalOrder().confirmed ? 'Paid' : personalOrder().payment ? 'Payment sent' : 'Awaiting payment')+'</span></a>';
-      return;
-    }
     el.innerHTML = [d.current,...d.items].filter(Boolean).map(orderRow).join('') || `<div class="empty">${chipMark()}<b>No orders yet</b>Our first receipt will appear here after checkout.</div>`;
     animateCounts();
   }
@@ -324,7 +300,7 @@
   function ordersPage() {
     of_ = ofq();
     $('#view').innerHTML = shell(`<section class="sec first" id="oall">
-        ${head('Orders', personalOrder() ? 'Track the first checkout separately from company shipments.' : 'Every purchase will show the office, the number of snack bags and the funds that paid for them.')}
+        ${head('Orders', 'Every purchase will show the office, the number of snack bags and the funds that paid for them.')}
         <div class="nb" id="nb"></div>
         <div class="obar" id="obar">
           <div class="txtabs otabs" id="otabs"></div>
@@ -351,13 +327,6 @@
     $('#ooffice').addEventListener('change', e => { of_.office = e.target.value; of_.page = 1; e.target.blur(); ordersList(true); });
     $('#ogo').addEventListener('submit', e => { e.preventDefault(); const v = parseInt($('#ogon').value.replace(/\D/g, ''), 10); if (v >= 1) go('/order/' + v); });
     page = { kind: 'orders', refresh() { nextBox(); ordersList(); } };
-    if (personalOrder() && !of_.office && !st.totals.orders) {
-      $('#obar').style.display = 'none';
-      $('#osum').textContent = 'Office shipments are listed separately. No office shipments yet.';
-      $('#olist').innerHTML = '<div class="empty">'+chipMark()+'<b>Office delivery history</b>Confirmed office deliveries will appear here.</div>';
-      nextBox();
-      return;
-    }
     if (!st.totals.orders && !st.coin.launched) {
       $('#obar').hidden = true;
       $('#obar').style.display='none';
@@ -497,7 +466,7 @@
       .map(([k, t]) => `<button class="${tx.type === k ? 'on' : ''}" data-tx="${k}">${t}<span>${n(d.counts[k])}</span></button>`).join('');
     const row = x => {
       const of = x.office ? office(x.office) : null;
-      const what = x.type === 'order' && x.privateDelivery ? '<a href="/orders">40 bags · Personal delivery</a>' : x.type === 'order' ? `${n(x.bags)} bags for ${esc(of.name)} · <a href="/order/${x.order}">order #${x.order}</a> · ${esc(x.orderNumber || '')}` : x.type === 'fee' ? (x.deposit ? 'Manual SOL deposit → purchase wallet' : 'pump.fun creator fees → treasury') : x.type === 'swap' ? `${(+x.sol).toFixed(4)} SOL → USDC on Jupiter` : x.type === 'burn' ? 'sent to the treasury, burned for good' : 'team wallet';
+      const what = x.type === 'order' ? `${n(x.bags)} bags for ${esc(of.name)} · <a href="/order/${x.order}">order #${x.order}</a> · ${esc(x.orderNumber || '')}` : x.type === 'fee' ? (x.deposit ? 'Manual SOL deposit → purchase wallet' : 'pump.fun creator fees → treasury') : x.type === 'swap' ? `${(+x.sol).toFixed(4)} SOL → USDC on Jupiter` : x.type === 'burn' ? 'sent to the treasury, burned for good' : 'team wallet';
       const amt = x.type === 'fee' ? `+${(+x.sol).toFixed(4)} SOL<small>${x.usd == null ? (x.deposit ? 'Deposited' : 'Claimed') : usd(x.usd)}</small>` : x.type === 'swap' ? `${usd(x.usd)}<small>USDC</small>` : x.type === 'order' ? `−${usd(x.usd)}<small>USDC</small>` : x.type === 'burn' ? `−${n(x.tokens)}<small>${esc(st.coin.ticker)} burned</small>` : `${(+x.sol).toFixed(4)} SOL`;
       return `<div class="txr t-${x.type}"><span class="tm"><b>${date(x.at)}</b>${time(x.at)}</span><span class="ty">${TXT[x.type][0]}</span><span class="wh"><b>${TXT[x.type][1]}</b><small>${what}</small></span><span class="am">${amt}</span><a class="lk" href="https://solscan.io/tx/${esc(x.sig)}" target="_blank" rel="noopener">Solscan${icon('ext')}</a></div>`;
     };
@@ -521,17 +490,17 @@
     const tre = d.treasury ? ext('https://solscan.io/account/' + d.treasury, 'Treasury on Solscan') : '<span>treasury address pending verification</span>';
     const F = [
       [`<img src="${logo('pumpfun.svg')}" alt="">`, 'Trading', `Eligible trades in $CHIPS on pump.fun can generate creator fees.`, [st.coin.mint ? ext(st.coin.pumpUrl, `$${T()} on pump.fun`) : ext('https://pump.fun', 'pump.fun')], null],
-      [icon('wallet'), 'Treasury', 'The purchase wallet received a manual SOL deposit. Each deposit links to Solscan. The transfer alone does not prove the source of funds.', [tre], [t.usdcIn, 'converted so far']],
-      [`<img src="${logo('usdc.svg')}" alt="">`, 'Swap to USDC', 'SOL is exchanged for USDC on Jupiter to pay for snacks.', [ext('https://jup.ag', 'Jupiter')], [t.usdcIn, 'swapped so far']],
+      [icon('wallet'), 'Treasury', 'The creator collects fees and sends SOL to a separate purchase wallet. Each deposit links to Solscan. The transfer alone does not prove the source of funds.', [tre], [t.feesUsd, 'converted so far']],
+      [`<img src="${logo('usdc.svg')}" alt="">`, 'Swap to USDC', 'The plan is to swap SOL for USDC on Jupiter to pay for snacks.', [ext('https://jup.ag', 'Jupiter')], [t.usdcIn, 'swapped so far']],
       [`<img src="${logo('sp3nd-icon.svg')}" alt="">`, 'SP3ND quote', 'Check the full cost of the multipack, shipping, service fees and tax before checkout.', [ext('https://sp3nd.shop','SP3ND'),'<a class="ext" href="/orders">Orders</a>'],[t.spentUsd,'paid so far']],
-      [`<img src="${logo('amazon-word.svg')}" alt="" style="max-width:40px">`, 'Amazon', 'SP3ND handles fulfillment. A payment is not a shipping confirmation.', [ext(st.pack.url, 'Browse multipacks')],null],
+      [`<img src="${logo('amazon-word.svg')}" alt="" style="max-width:40px">`, 'Amazon', 'Select a sealed multipack that is available for delivery to the office. Count each bag once the order is confirmed.', [ext(st.pack.url, 'Browse multipacks')],null],
       [chipMark(), 'Delivery', 'A shipment counts as delivered when the carrier confirms it reached the address.', ['<a class="ext" href="/offices">Offices</a>'], null],
     ];
     $('#flow').innerHTML = F.map(([lo, h, p, links, amt]) => `<div class="fl"><span class="lo">${lo}</span><div><h4>${h}${amt != null && st.coin.launched ? `<span class="amt">${usd(Array.isArray(amt) ? amt[0] : amt)}${Array.isArray(amt) ? ' ' + amt[1] : ''}</span>` : ''}</h4><p>${p}</p><div class="rec">${links.join(' · ')}</div></div></div>`).join('');
   }
   function moneyPage() {
     $('#view').innerHTML = shell(`<section class="sec first">
-      ${head('How the money moves', 'The first checkout used a manual SOL deposit. The transfer verifies funding, not its origin.')}
+      ${head('How the money moves', 'The plan for turning creator fees into potato chips. The ledger below tracks confirmed transfers.')}
       <div class="flow" id="flow"></div>
     </section>
     <section class="sec">${head('Transactions', 'Confirmed treasury activity, newest first. Select a transaction to check it on Solscan.')}
@@ -619,7 +588,9 @@
     if (st.coin.mint || location.hostname === 'chips.invalid' || !window.ChipsPages) return;
     const endpoint = 'https://api.github.com/repos/cianmanrun/chipchip/contents/mint.json?ref=launch-config';
     const mirror = 'https://raw.githubusercontent.com/cianmanrun/chipchip/launch-config/mint.json';
-    const budgetKey = 'chips:launch:read-budget';
+    const budgetKey = 'chipchip:launch:read-budget';
+    // Earlier revisions belong to the previous launch and may linger in CDN caches.
+    const firstLaunchRevision = 6;
     const started = Date.now();
     let restUntil = 0, reads = [];
     function useApi(now) {
@@ -666,7 +637,7 @@
           }
           if (!res.ok) throw Error();
           const record = await res.json();
-          if (record.version !== 1 || !Number.isSafeInteger(record.revision) || record.revision < 1) throw Error();
+          if (record.version !== 1 || !Number.isSafeInteger(record.revision) || record.revision < firstLaunchRevision) throw Error();
           return record;
         };
         const api = useApi(start);

@@ -25,5 +25,5 @@
   };
   window.icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
 
-  window.chipMark = (cls = '') => `<img class="snack ${cls}" src="/img/chips.png" alt="" aria-hidden="true">`;
+  window.chipMark = (cls = '') => `<img class="snack ${cls}" src="/img/chips.png?v=relaunch1" alt="" aria-hidden="true">`;
 })();
