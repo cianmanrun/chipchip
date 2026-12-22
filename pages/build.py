@@ -76,8 +76,12 @@ def build(output, base):
         raise ValueError('Refresh the embedded state in site/index.html')
     data = output / 'data'
     ledger = ROOT / 'operations' / 'public.json'
-    if ledger.is_file():
-        subprocess.run(['node', str(ROOT / 'operations' / 'project.mjs'), str(data), str(ledger)], check=True)
+    pilot = ROOT / 'operations' / 'pilot.json'
+    if ledger.is_file() or pilot.is_file():
+        sources = [str(ledger) if ledger.is_file() else '-']
+        if pilot.is_file():
+            sources.append(str(pilot))
+        subprocess.run(['node', str(ROOT / 'operations' / 'project.mjs'), str(data), *sources], check=True)
         payload = (data / 'state.json').read_text('utf-8').replace('<', r'\u003c')
         start, tail = html.split('window.__ST=', 1)
         html = start + 'window.__ST=' + payload + ';</script>' + tail.split(';</script>', 1)[1]

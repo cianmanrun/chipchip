@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "treasury": "9p2Ey89EKwnqf4fcDA5gYmnteJn4obaRVziR8i6XHk6f",
+  "entries": [
+    {
+      "type": "deposit",
+      "sig": "5pGZBn2gMFDy4ifwSHJjhxVGudqD6ywEi1HbHeQyLzpDvRSUVTz4mV5HuvGze1iEX5RNjg1BtUnozU8NN5gqEmc4",
+      "at": "2026-12-22T12:09:22.000Z",
+      "lamports": 451741566,
+      "networkFee": 0
+    },
+    {
+      "type": "swap",
+      "sig": "5db1YkFPdNtpJPQm9otF5rL27BuW2pZuGMn6RCeeNioFxVES8ckNXj6Q8DYNLUWHLENG1o6bx8jPPQCK21GJZJSF",
+      "at": "2026-12-22T12:13:53.000Z",
+      "lamports": 381170000,
+      "micro": 21875100,
+      "networkFee": 10000
+    },
+    {
+      "type": "order",
+      "sig": "4LNTJoW9hYf2NHXKqn4T2b8jQG2UxK4gTbe6FgpQvPjpg93hGcxm5vNsg6MMLcdpDNFpVpmuyfKJ6YFwcBkfXUnY",
+      "at": "2026-12-22T12:14:01.000Z",
+      "n": 1,
+      "micro": 21750000,
+      "networkFee": 5000
+    }
+  ],
+  "boxes": [
+    {
+      "n": 1,
+      "office": "nvidia",
+      "asin": "B072M1NC4M",
+      "bags": 40,
+      "cost": 21750000,
+      "sig": "4LNTJoW9hYf2NHXKqn4T2b8jQG2UxK4gTbe6FgpQvPjpg93hGcxm5vNsg6MMLcdpDNFpVpmuyfKJ6YFwcBkfXUnY",
+      "to": "2nkTRv3qxk7n2eYYjFAndReVXaV7sTF3Z9pNimvp5jcp",
+      "status": "paid",
+      "steps": {
+        "planned": "2026-12-22T12:08:33.342Z",
+        "quoted": "2026-12-22T12:08:33.342Z",
+        "paid": "2026-12-22T12:14:01.000Z"
+      },
+      "quote": {
+        "orderNumber": "ORD-1797941313342",
+        "subtotal": 19.98,
+        "tax": 1.77,
+        "shipping": 0,
+        "fee": 0,
+        "total": 21.75
+      },
+      "confirmedAt": "2026-12-22T12:14:14.154Z"
+    }
+  ]
+}

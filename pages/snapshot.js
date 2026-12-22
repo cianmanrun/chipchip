@@ -14,7 +14,7 @@ window.ChipsPages = (() => {
 
   function json(name) {
     if (!cache.has(name)) {
-      cache.set(name, fetch(path('/data/' + name + '.json')).then(response => {
+      cache.set(name, fetch(path('/data/' + name + '.json'), {cache: 'no-cache'}).then(response => {
         if (!response.ok) throw new Error('Snapshot request failed: ' + response.status);
         return response.json();
       }).catch(error => { cache.delete(name); throw error; }));

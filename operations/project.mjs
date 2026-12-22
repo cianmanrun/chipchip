@@ -2,6 +2,29 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {join,dirname} from 'node:path'
 const usd=n=>n/1e6
 function assert(x){if(!x)throw Error('Invalid CHIPS ledger')}
+// A paid pilot is independent of the token announcement. Keep order IDs
+// stable when the regular worker starts publishing its own journal.
+export function withPilot(pilot,live,route){
+  const {treasury,entries,boxes}=pilot
+  assert(pilot.version===1 && entries.length===3 && boxes.length===1)
+  const [deposit,swap,payment]=entries, [box]=boxes
+  assert(deposit.type==='deposit' && swap.type==='swap' && payment.type==='order' &&
+    payment.sig===box.sig && box.office==='nvidia' && box.bags===40 &&
+    /^ORD-[0-9]+$/.test(box.quote.orderNumber) && box.quote.total*1e6===box.cost &&
+    Math.round((box.quote.subtotal+box.quote.tax+box.quote.shipping+box.quote.fee)*1e6)===box.cost)
+  if(!live)return {treasury,mint:null,pilot:true,entries,boxes,queue:route.filter(id=>id!==box.office).concat(box.office)}
+  assert(live.treasury===treasury && live.mint)
+  const matches=entries.filter(a=>live.entries.some(b=>b.sig===a.sig))
+  if(matches.length){
+    // Never double-count a funding deposit when an operator imports history.
+    assert(matches.length===entries.length && live.boxes[0]?.sig===box.sig &&
+      entries.every((e,i)=>live.entries[i]?.sig===e.sig))
+    return {...live,pilot:true,boxes:[{...box,...live.boxes[0]},...live.boxes.slice(1)]}
+  }
+  assert(live.entries.every(e=>e.at>payment.at))
+  return {...live,pilot:true,entries:[...entries,...live.entries.map(e=>e.type==='order'?{...e,n:e.n+1}:e)],
+    boxes:[box,...live.boxes.map(b=>({...b,n:b.n+1}))]}
+}
 export function project(root,d){
   const read=k=>JSON.parse(readFileSync(join(root,k+'.json')))
   const write=(k,v)=>{
@@ -14,9 +37,13 @@ export function project(root,d){
   const key=x=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x)
   const pos=n=>Number.isSafeInteger(n)&&n>0
   const time=s=>new Date(s).toISOString()===s
-  assert(key(d.mint)&&key(treasury)&&d.queue.every(id=>offices.has(id)))
+  assert((key(d.mint)||(d.pilot===true&&d.mint===null))&&key(treasury)&&d.queue.every(id=>offices.has(id)))
   st.treasury=treasury
-  Object.assign(st.coin,{mint:d.mint,pumpUrl:'https://pump.fun/coin/'+d.mint,launched:true})
+  if(d.mint)Object.assign(st.coin,{mint:d.mint,pumpUrl:'https://pump.fun/coin/'+d.mint,launched:true})
+  if(d.pilot){
+    st.pilot=true
+    offices.get('nvidia').about='Our first order was a 40-pack of Lay\u2019s Classic for NVIDIA in Santa Clara. The receipt below tracks its progress.'
+  }
   const orders=[], boxes=[], txs=[], seen=new Set()
   let available=0,lamports=0,income=0,claims=[],from=null
   for(const e of d.entries){
@@ -56,9 +83,22 @@ export function project(root,d){
       if(delivered||shipped)t.boxesSent++
       const box={id:n,order:n,office,status,bags,packs:1,asin:b.asin,paySig:b.sig,steps:b.steps,
         payment:{to:b.to},totalUsd:usd(b.cost)}
+      if(d.pilot && n===1){
+        const q=b.quote
+        box.quote={orderNumber:q.orderNumber,subtotal:q.subtotal,tax:q.tax,shipping:q.shipping,fee:q.fee,total:q.total}
+        box.payment.memo='SP3ND Order: '+q.orderNumber
+        box.confirmedAt=b.confirmedAt
+        box.pilot=true
+        row.orderNumber=q.orderNumber
+      }
       boxes.push(box)
       const order={n,office,at:e.at,from,status,bags,packs:1,claims:claims.length,feesUsd:usd(income),
         fundUsd:usd(available),spentUsd:usd(e.micro),leftUsd:usd(available-e.micro),delivered,shipped}
+      if(box.pilot){
+        order.pilot=true
+        order.from=claims[0].at
+        order.swapSig=d.entries[1].sig
+      }
       orders.push(order)
       Object.assign(row,{order:n,office,bags,usd:order.spentUsd})
       write('box/'+n,{box,office:o,treasury})
@@ -75,7 +115,7 @@ export function project(root,d){
   }
   assert(orders.length===d.boxes.length)
   const spent=d.boxes.reduce((a,b)=>a+b.cost,0)
-  Object.assign(t,{depositedSol:d.entries.filter(e=>e.type==='deposit').reduce((n,e)=>n+e.lamports,0)/1e9,claimedSol:d.entries.filter(e=>e.type==='fee').reduce((n,e)=>n+e.lamports,0)/1e9,feesUsd:usd(spent+available),usdcIn:usd(spent+available),spentUsd:usd(spent),orders:orders.length})
+  Object.assign(t,{depositedSol:d.entries.filter(e=>e.type==='deposit').reduce((n,e)=>n+e.lamports,0)/1e9,claimedSol:d.entries.filter(e=>e.type==='fee').reduce((n,e)=>n+e.lamports,0)/1e9,feesUsd:usd(d.entries.some(e=>e.type==='fee')?spent+available-(d.pilot?d.entries[1].micro:0):0),usdcIn:usd(spent+available),spentUsd:usd(spent),orders:orders.length})
   Object.assign(st.next,{number:orders.length+1,queue:d.queue,office:d.queue[0]||null,
     collectedUsd:usd(available),review:d.review===true,paused:d.paused===true})
   for(const o of st.offices){
@@ -84,6 +124,13 @@ export function project(root,d){
   }
   const meta=read('orders'), transactions=read('transactions')
   for(const o of meta.offices)o.count=offices.get(o.id).boxes
+  meta.total=orders.length
+  meta.pages=Math.max(1,Math.ceil(meta.total/meta.limit))
+  meta.items=orders.slice().reverse().slice(0,meta.limit)
+  for(const k of Object.keys(meta.counts))meta.counts[k]=0
+  meta.counts.all=meta.total
+  for(const order of orders){meta.counts[order.status]++;if(order.bags)meta.counts.bags++}
+  for(const k of Object.keys(meta.sum))meta.sum[k]=Number(orders.reduce((a,b)=>a+(b[k]||0),0).toFixed(6))
   transactions.treasury=treasury
   // Rebuild the summary from this ledger, even when the source is a prior snapshot.
   for(const k of Object.keys(transactions.counts)) transactions.counts[k]=0
@@ -100,4 +147,9 @@ export function project(root,d){
   write('transactions-all',txs.reverse())
 }
 if(process.argv[2]&&process.argv[3]&&process.argv[1].endsWith('project.mjs'))
-  project(process.argv[2],JSON.parse(readFileSync(process.argv[3])))
+{
+    const [root,ledger,pilot]=process.argv.slice(2)
+    const live=ledger==='-'?null:JSON.parse(readFileSync(ledger))
+    const route=JSON.parse(readFileSync(join(root,'state.json'))).next.queue
+    project(root,pilot?withPilot(JSON.parse(readFileSync(pilot)),live,route):live)
+  }

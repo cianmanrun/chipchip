@@ -48,7 +48,7 @@
     return `<svg viewBox="0 0 ${x - 2} 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="#0b0b0a"/></svg>`;
   }
 
-  const STEPS = [['planned', 'Paid for'], ['quoted', 'Priced'], ['paid', 'Paid'], ['ordered', 'Bought'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
+  const STEPS = [['planned', 'Planned'], ['quoted', 'Priced'], ['paid', 'Paid'], ['ordered', 'Bought'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
   const STAMP = { planned: 'Ordering', quoted: 'Priced', paid: 'Paid', ordered: 'Bought', shipped: 'In transit', delivered: 'Delivered' };
   function track(b) {
     const k = STEPS.findIndex(([s]) => s === b.status);
